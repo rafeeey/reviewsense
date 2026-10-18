@@ -1,0 +1,11 @@
+name: Actions runner diagnostic
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  runner-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm a GitHub-hosted runner can start
+        run: echo "Runner started. This diagnostic needs no checkout, dependencies, or secrets."

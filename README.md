@@ -105,9 +105,11 @@ src/explore_review.py     Original beginner Pandas exercise
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-GitHub Actions runs lint and tests on push and pull requests. See [local validation](reports/VALIDATION.md). Remote CI has not run until the repository is pushed.
+GitHub Actions is configured for pushes to `main`, pull requests, and manual runs.
+See [local validation](reports/VALIDATION.md) and [live Actions status](https://github.com/rafeey7/reviewsense/actions/workflows/ci.yml).
+The first pushed commit triggered [run 39142760959](https://github.com/rafeey7/reviewsense/actions/runs/39142760959), which ended in `startup_failure` before any jobs were created. **Remote tests are not yet confirmed.** See [CI investigation](docs/CI_STATUS.md); a failed startup is not a test failure or a passing test result.
 
-A Dockerfile is provided for deployment: [DEPLOYMENT.md](docs/DEPLOYMENT.md). No public demo has been deployed yet.
+A Dockerfile and a free-plan Render Blueprint are provided: [DEPLOYMENT.md](docs/DEPLOYMENT.md). A public demo URL will be added only after deployment and an external prediction check succeed. The repository can remain private while the app is public.
 
 ## Limitations and next experiments
 
