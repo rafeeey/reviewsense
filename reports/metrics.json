@@ -1,0 +1,176 @@
+{
+  "created_at_utc": "2026-10-18T15:42:27.663553+00:00",
+  "dataset": {
+    "source": "https://data.mendeley.com/datasets/rmmmf2dp8d/2",
+    "doi": "10.17632/rmmmf2dp8d.2",
+    "license": "CC BY 4.0",
+    "sha256": "0683edcdd9ce0263cb01efc4fc76703f89f245b23bd5bc0990ede0b14f248155"
+  },
+  "audit": {
+    "raw_rows": 19680,
+    "missing_review_rows": 52,
+    "empty_or_nonlinguistic_rows_removed": 79,
+    "conflicting_text_groups_removed": 43,
+    "conflicting_rows_removed": 242,
+    "duplicate_rows_removed": 1351,
+    "clean_rows": 18008,
+    "class_counts": {
+      "POSITIVE": 13197,
+      "NEGATIVE": 4181,
+      "NEUTRAL": 630
+    }
+  },
+  "split": {
+    "seed": 42,
+    "test_fraction": 0.2,
+    "train_rows": 14406,
+    "test_rows": 3602,
+    "normalized_text_overlap": 0,
+    "train_class_counts": {
+      "POSITIVE": 10557,
+      "NEGATIVE": 3345,
+      "NEUTRAL": 504
+    },
+    "test_class_counts": {
+      "POSITIVE": 2640,
+      "NEGATIVE": 836,
+      "NEUTRAL": 126
+    }
+  },
+  "labels": [
+    "NEGATIVE",
+    "NEUTRAL",
+    "POSITIVE"
+  ],
+  "model": {
+    "accuracy": 0.890893947806774,
+    "macro_f1": 0.7313244796883746,
+    "weighted_f1": 0.8988285332785904,
+    "classification_report": {
+      "NEGATIVE": {
+        "precision": 0.8143776824034334,
+        "recall": 0.9078947368421053,
+        "f1-score": 0.8585972850678733,
+        "support": 836.0
+      },
+      "NEUTRAL": {
+        "precision": 0.3150684931506849,
+        "recall": 0.5476190476190477,
+        "f1-score": 0.4,
+        "support": 126.0
+      },
+      "POSITIVE": {
+        "precision": 0.9714402284781721,
+        "recall": 0.9018939393939394,
+        "f1-score": 0.93537615399725,
+        "support": 2640.0
+      },
+      "accuracy": 0.890893947806774,
+      "macro avg": {
+        "precision": 0.7002954680107635,
+        "recall": 0.7858025746183642,
+        "f1-score": 0.7313244796883746,
+        "support": 3602.0
+      },
+      "weighted avg": {
+        "precision": 0.9120268117181097,
+        "recall": 0.890893947806774,
+        "f1-score": 0.8988285332785904,
+        "support": 3602.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        759,
+        38,
+        39
+      ],
+      [
+        26,
+        69,
+        31
+      ],
+      [
+        147,
+        112,
+        2381
+      ]
+    ]
+  },
+  "baseline": {
+    "accuracy": 0.7329261521377013,
+    "macro_f1": 0.28196090996475487,
+    "weighted_f1": 0.6199695743811379,
+    "classification_report": {
+      "NEGATIVE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 836.0
+      },
+      "NEUTRAL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 126.0
+      },
+      "POSITIVE": {
+        "precision": 0.7329261521377013,
+        "recall": 1.0,
+        "f1-score": 0.8458827298942646,
+        "support": 2640.0
+      },
+      "accuracy": 0.7329261521377013,
+      "macro avg": {
+        "precision": 0.24430871737923376,
+        "recall": 0.3333333333333333,
+        "f1-score": 0.28196090996475487,
+        "support": 3602.0
+      },
+      "weighted avg": {
+        "precision": 0.5371807444873768,
+        "recall": 0.7329261521377013,
+        "f1-score": 0.6199695743811379,
+        "support": 3602.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        836
+      ],
+      [
+        0,
+        0,
+        126
+      ],
+      [
+        0,
+        0,
+        2640
+      ]
+    ]
+  },
+  "model_sha256": "c3340f807b0eae12f466448e66639350eb0c15a2ca5be26ba8a7c2b1eca092cd",
+  "python": "3.14.2",
+  "versions": {
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "streamlit": "1.66.0"
+  },
+  "training": {
+    "word_ngrams": [
+      1,
+      2
+    ],
+    "max_features": 50000,
+    "min_df": 2,
+    "C": 1.0,
+    "class_weight": "balanced",
+    "tuning": "none; fixed before first holdout evaluation"
+  }
+}

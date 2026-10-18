@@ -1,0 +1,29 @@
+{
+  "model_sha256": "c3340f807b0eae12f466448e66639350eb0c15a2ca5be26ba8a7c2b1eca092cd",
+  "versions": {
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "streamlit": "1.66.0"
+  },
+  "python": "3.14.2",
+  "dataset": {
+    "source": "https://data.mendeley.com/datasets/rmmmf2dp8d/2",
+    "doi": "10.17632/rmmmf2dp8d.2",
+    "license": "CC BY 4.0",
+    "sha256": "0683edcdd9ce0263cb01efc4fc76703f89f245b23bd5bc0990ede0b14f248155"
+  },
+  "training": {
+    "word_ngrams": [
+      1,
+      2
+    ],
+    "max_features": 50000,
+    "min_df": 2,
+    "C": 1.0,
+    "class_weight": "balanced",
+    "tuning": "none; fixed before first holdout evaluation"
+  }
+}
