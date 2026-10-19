@@ -5,7 +5,13 @@ The trained model is included; no training/download or API key is required at st
 
 ## Public demo on Streamlit Community Cloud
 
-Current deployment route: [Streamlit Community Cloud](https://share.streamlit.io/).
+Live public demo: https://rafeey7-reviewsense.streamlit.app/
+
+Deployed on [Streamlit Community Cloud](https://share.streamlit.io/) and verified
+on 19 October 2026 (Asia/Jakarta). App sharing is set to **public and searchable**;
+the GitHub repository remains private.
+
+For redeployment:
 Select repository `rafeey7/reviewsense`, branch `main`, entrypoint `app.py`.
 In Advanced settings, choose **Python 3.14**, matching the trained model's environment.
 No secrets or API keys are required. Root requirements.txt includes the exact
@@ -17,9 +23,26 @@ select public app visibility after deployment. The source repository does not
 have to become public. Verify single predictions, CSV export, and unauthenticated
 access to the live app before announcing a public demo URL.
 
-Hosting signup/login and agreement to provider terms must be completed by the
-account owner. Deployment is pending until a live URL is verified. Official
+Hosting signup/login and agreement to provider terms are completed by the
+account owner. Official
 [deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+
+## Deployment verification
+
+- Host log confirms Python 3.14.8 and the expected model-library versions.
+- The host replaced PyArrow 26.0.0 with 24.0.0 for a known compatibility issue.
+  Both repository lockfiles now pin 24.0.0, also verified locally.
+- A fresh unauthenticated HTTP session reached both the public landing page
+  and `/~/+/` with status 200, without a login redirect.
+- `/~/+/_stcore/health` returned HTTP 200 with plain text `ok`.
+  The outer `/_stcore/health` path returns the hosting page, so it is not an app-health check.
+- A review about login/update failures predicted NEGATIVE with model score 0.933.
+- Uploading examples/reviews.csv produced three predictions, and the resulting
+  CSV was successfully downloaded and checked for three result rows.
+- 14 local automated tests passed after the PyArrow adjustment.
+
+Community Cloud follows changes on `main`; deployment dependencies may rebuild
+after a push. These hosting checks are independent of blocked GitHub Actions.
 
 ## Container
 

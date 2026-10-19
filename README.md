@@ -4,6 +4,8 @@
 
 ReviewSense classifies Indonesian application reviews as **positive, neutral, or negative** using TF-IDF + Logistic Regression. The Streamlit app supports individual reviews, CSV batches, and inspection of actual model results.
 
+**[Open the public demo →](https://rafeey7-reviewsense.streamlit.app/)** — no login required. Hosted on Streamlit Community Cloud; idle apps may need time to wake up.
+
 ![Example prediction in the ReviewSense interface](docs/images/dashboard.png)
 
 ## Measured results
@@ -110,7 +112,7 @@ See [local validation](reports/VALIDATION.md) and [live Actions status](https://
 The first pushed commit triggered [run 39142760959](https://github.com/rafeey7/reviewsense/actions/runs/39142760959), which ended in `startup_failure` before any jobs were created. **Remote tests are not yet confirmed.** See [CI investigation](docs/CI_STATUS.md); a failed startup is not a test failure or a passing test result.
 The manual CI and runner-only diagnostic also failed before job creation. The owner has reported an account billing warning to GitHub; hosted verification is pending resolution.
 
-Public deployment is being prepared on Streamlit Community Cloud; select Python 3.14 and `app.py`. Runtime dependencies are pinned to match the bundled model. Docker and a free-plan Render Blueprint remain available as alternatives: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Render setup was paused when card verification was requested. A public demo URL will be added only after deployment and an external prediction check succeed. The repository can remain private while the app is public.
+The [public demo](https://rafeey7-reviewsense.streamlit.app/) is deployed on Streamlit Community Cloud with Python 3.14 and `app.py`. Anonymous access, health, a single prediction, and CSV upload/prediction/download were verified on 19 October 2026. Runtime dependencies are pinned to match the model, with PyArrow 24 matching the host's compatibility adjustment. The source repository remains private. Docker and Render configuration are available as alternatives: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Render setup was paused when card verification was requested. Hosting success does not resolve the separate GitHub Actions account restriction.
 
 ## Limitations and next experiments
 
