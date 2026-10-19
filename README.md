@@ -110,7 +110,7 @@ See [local validation](reports/VALIDATION.md) and [live Actions status](https://
 The first pushed commit triggered [run 39142760959](https://github.com/rafeey7/reviewsense/actions/runs/39142760959), which ended in `startup_failure` before any jobs were created. **Remote tests are not yet confirmed.** See [CI investigation](docs/CI_STATUS.md); a failed startup is not a test failure or a passing test result.
 The manual CI and runner-only diagnostic also failed before job creation. The owner has reported an account billing warning to GitHub; hosted verification is pending resolution.
 
-A Dockerfile and a free-plan Render Blueprint are provided: [DEPLOYMENT.md](docs/DEPLOYMENT.md). A public demo URL will be added only after deployment and an external prediction check succeed. The repository can remain private while the app is public.
+Public deployment is being prepared on Streamlit Community Cloud; select Python 3.14 and `app.py`. Runtime dependencies are pinned to match the bundled model. Docker and a free-plan Render Blueprint remain available as alternatives: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Render setup was paused when card verification was requested. A public demo URL will be added only after deployment and an external prediction check succeed. The repository can remain private while the app is public.
 
 ## Limitations and next experiments
 
