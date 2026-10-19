@@ -108,6 +108,7 @@ src/explore_review.py     Original beginner Pandas exercise
 GitHub Actions is configured for pushes to `main`, pull requests, and manual runs.
 See [local validation](reports/VALIDATION.md) and [live Actions status](https://github.com/rafeey7/reviewsense/actions/workflows/ci.yml).
 The first pushed commit triggered [run 39142760959](https://github.com/rafeey7/reviewsense/actions/runs/39142760959), which ended in `startup_failure` before any jobs were created. **Remote tests are not yet confirmed.** See [CI investigation](docs/CI_STATUS.md); a failed startup is not a test failure or a passing test result.
+The manual CI and runner-only diagnostic also failed before job creation. The owner has reported an account billing warning to GitHub; hosted verification is pending resolution.
 
 A Dockerfile and a free-plan Render Blueprint are provided: [DEPLOYMENT.md](docs/DEPLOYMENT.md). A public demo URL will be added only after deployment and an external prediction check succeed. The repository can remain private while the app is public.
 

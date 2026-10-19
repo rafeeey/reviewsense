@@ -1,6 +1,6 @@
 # GitHub Actions investigation
 
-Checked on 18 October 2026 (Asia/Jakarta).
+Initial investigation: 18 October 2026. Follow-up: 19 October 2026 (Asia/Jakarta).
 
 ## Observed evidence
 
@@ -23,13 +23,24 @@ problem is fixed; only a completed remote test job can do that.
 
 ## If even the runner diagnostic fails
 
+Both manual runs completed with `startup_failure` and **zero jobs**:
+
+- [Runner diagnostic 39143154293](https://github.com/rafeey7/reviewsense/actions/runs/39143154293)
+- [ReviewSense checks 39143156762](https://github.com/rafeey7/reviewsense/actions/runs/39143156762)
+
+The owner confirmed an account billing warning and has already contacted GitHub.
+Hosted CI remains blocked pending resolution of that account issue. The minimal
+runner failure occurs before any project code or dependency installation executes.
+Do not rewrite application code to address this startup failure or describe CI as passing.
+
 Check the account's [billing/payment status](https://github.com/settings/billing/payment_information)
 and Actions usage restrictions. A [first-hand report](https://github.com/orgs/community/discussions/208287)
 resolved the same signature by addressing an account billing lock. This is a
-possible cause, **not a confirmed diagnosis for this account**. Do not add paid
+matching case; the owner's account warning is confirmed, but GitHub has not yet
+confirmed its resolution. Do not add paid
 capacity or change payment settings merely to troubleshoot the project.
 
 If the account is unrestricted and the minimal diagnostic still cannot start,
 provide these run/workflow IDs to GitHub Support. Local passing tests do not
-substitute for successful hosted CI. Remote outcome will be recorded after the
-new manual runs are checked.
+substitute for successful hosted CI. After the account issue is resolved, run
+`ReviewSense checks` manually on `main` and inspect all steps before updating the status.
