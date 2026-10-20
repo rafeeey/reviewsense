@@ -15,5 +15,6 @@ Full environment: requirements-lock.txt. Training, application and automated tes
 ran locally. The public app was deployed on Streamlit Community Cloud on 19 October
 2026 with Python 3.14.8; model libraries match training. PyArrow is pinned to 24.0.0
 in both environments after the host's compatibility adjustment. Local tests still
-pass. Remote CI is blocked; container deployment has not run. The original Pandas
-exercise is preserved in src/.
+pass. Remote CI was verified passing on 20 October 2026, including Ubuntu/Python
+3.14 dependency installation, lint, and pytest; see reports/VALIDATION.md for run
+links. Container deployment has not run. The original Pandas exercise is preserved in src/.

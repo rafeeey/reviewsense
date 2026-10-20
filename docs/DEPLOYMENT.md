@@ -42,7 +42,8 @@ account owner. Official
 - 14 local automated tests passed after the PyArrow adjustment.
 
 Community Cloud follows changes on `main`; deployment dependencies may rebuild
-after a push. These hosting checks are independent of blocked GitHub Actions.
+after a push. These hosting checks are independent of CI; GitHub Actions was
+separately verified passing on 20 October 2026 (see CI_STATUS.md).
 
 ## Container
 
@@ -62,7 +63,8 @@ even with the Free compute plan selected. No card was added by this project.
 
 `render.yaml` declares a Docker web service on the **free** compute plan, with a
 health check and port 8501. It does not create a database, disk, or paid instance.
-Automatic deploys are off; deploy verified commits manually while CI is unresolved.
+Automatic Render deploys are off; deploy verified commits manually. GitHub Actions
+is now passing, while Render remains an unused alternative.
 
 Connect Render to GitHub with access to `rafeey7/reviewsense`, then create a
 Blueprint from this repository and review the free plan before deploying.

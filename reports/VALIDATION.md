@@ -14,7 +14,7 @@ Verified 18 October 2026, Windows / Python 3.14.2.
 
 An initial test run encountered a Windows sandbox temporary-folder permission
 error. The full suite passed after rerunning with the required access.
-Docker and remote GitHub Actions have not run here.
+At this initial checkpoint, Docker and remote GitHub Actions had not yet run.
 
 ## Public hosting follow-up — 19 October 2026
 
@@ -28,5 +28,20 @@ model library versions. The provider substituted PyArrow 24.0.0 for 26.0.0;
 both project lockfiles now record 24.0.0. On local Python 3.14.2, all 14 tests
 passed again and pip check reported no broken requirements.
 
-GitHub Actions remains blocked by the separately documented account issue;
-successful deployment is not a claim that hosted CI passed.
+Hosted CI was not yet confirmed when this deployment checkpoint was recorded.
+The subsequent successful GitHub Actions runs are documented below.
+
+## Remote CI verified — 20 October 2026
+
+Three consecutive `ReviewSense checks` runs completed successfully on GitHub's
+Ubuntu runner with Python 3.14. Dependency installation, Ruff lint, and pytest
+each have a `success` conclusion:
+
+| Run | Commit | Completed (Asia/Jakarta) |
+|---|---|---|
+| [39185585894](https://github.com/rafeey7/reviewsense/actions/runs/39185585894) | `4239c1d` | 19 October 2026, 08:30:19 |
+| [39183619572](https://github.com/rafeey7/reviewsense/actions/runs/39183619572) | `2e7b80f` | 19 October 2026, 08:05:00 |
+| [39181954439](https://github.com/rafeey7/reviewsense/actions/runs/39181954439) | `ed483b6` | 19 October 2026, 07:42:50 |
+
+The earlier account warning/startup failure is historical and is no longer a
+current CI blocker. Docker image validation remains unperformed.

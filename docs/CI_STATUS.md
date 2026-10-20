@@ -1,46 +1,43 @@
-# GitHub Actions investigation
+# GitHub Actions status and history
 
-Initial investigation: 18 October 2026. Follow-up: 19 October 2026 (Asia/Jakarta).
+## Current status: passing
 
-## Observed evidence
+Verified on **20 October 2026 (Asia/Jakarta)**. Three consecutive `ReviewSense checks`
+runs all completed successfully. Their `test` job and each dependency-installation,
+Ruff lint, and pytest step have a `success` conclusion.
 
-- Initial commit: `9699e56ba65d4254e59bcda79bb30c41d8989284`.
-- [Run 39142760959](https://github.com/rafeey7/reviewsense/actions/runs/39142760959):
-  conclusion `startup_failure`, path `BuildFailed`, empty workflow name, zero jobs.
-- The normal workflow is independently registered as active:
-  ID `388565975`, path `.github/workflows/ci.yml`, name `ReviewSense checks`.
-- The failed run references synthetic workflow ID `388565993` instead.
-- Actions permissions: enabled, all actions allowed, no mandatory SHA pinning.
-- No test or dependency-installation step was started; no job logs exist.
+| Run | Commit | Trigger | Completed (Asia/Jakarta) | Result |
+|---|---|---|---|---|
+| [39185585894](https://github.com/rafeey7/reviewsense/actions/runs/39185585894) | `4239c1d` | push | 19 October 2026, 08:30:19 | success |
+| [39183619572](https://github.com/rafeey7/reviewsense/actions/runs/39183619572) | `2e7b80f` | push | 19 October 2026, 08:05:00 | success |
+| [39181954439](https://github.com/rafeey7/reviewsense/actions/runs/39181954439) | `ed483b6` | push | 19 October 2026, 07:42:50 | success |
 
-## Diagnostic changes
+These are actual hosted test runs, not local test results or runner-only diagnostics.
+The earlier startup/account issue is **no longer a current CI blocker**. Successful
+runs establish that CI executes; they do not independently explain how GitHub's
+internal billing/account state changed.
 
-CI now supports manual dispatch, named dependency cache input, and a 15-minute
-timeout. A separate manual-only `Actions runner diagnostic` uses one shell step,
-without checkout, dependencies, or secrets. It distinguishes runner-start issues
-from project installation/test failures. These changes do not prove the startup
-problem is fixed; only a completed remote test job can do that.
+The workflow runs for pushes to `main`, pull requests, and manual dispatch.
+It uses Ubuntu, Python 3.14, the pinned requirements-lock.txt environment, Ruff,
+and pytest. Check the [live workflow page](https://github.com/rafeey7/reviewsense/actions/workflows/ci.yml)
+for results on newer commits.
 
-## If even the runner diagnostic fails
+## Historical startup failure — 18–19 October 2026
 
-Both manual runs completed with `startup_failure` and **zero jobs**:
+- [Initial run 39142760959](https://github.com/rafeey7/reviewsense/actions/runs/39142760959)
+  ended in `startup_failure`, path `BuildFailed`, empty workflow name, zero jobs.
+- The normal CI workflow was registered active (ID `388565975`), while that failed
+  run referenced synthetic workflow ID `388565993`. Actions was enabled and allowed
+  all actions; mandatory SHA pinning was off.
+- [Manual runner diagnostic 39143154293](https://github.com/rafeey7/reviewsense/actions/runs/39143154293)
+  and [manual CI 39143156762](https://github.com/rafeey7/reviewsense/actions/runs/39143156762)
+  also failed before any jobs started. No project tests or dependency-installation
+  steps ran in these attempts.
+- The owner reported an account billing warning and contacted GitHub. This was
+  recorded during investigation, not independently established as the sole cause.
+- A manual-dispatch trigger and runner-only diagnostic were added to distinguish
+  account/runner-start failures from project installation/test failures.
 
-- [Runner diagnostic 39143154293](https://github.com/rafeey7/reviewsense/actions/runs/39143154293)
-- [ReviewSense checks 39143156762](https://github.com/rafeey7/reviewsense/actions/runs/39143156762)
-
-The owner confirmed an account billing warning and has already contacted GitHub.
-Hosted CI remains blocked pending resolution of that account issue. The minimal
-runner failure occurs before any project code or dependency installation executes.
-Do not rewrite application code to address this startup failure or describe CI as passing.
-
-Check the account's [billing/payment status](https://github.com/settings/billing/payment_information)
-and Actions usage restrictions. A [first-hand report](https://github.com/orgs/community/discussions/208287)
-resolved the same signature by addressing an account billing lock. This is a
-matching case; the owner's account warning is confirmed, but GitHub has not yet
-confirmed its resolution. Do not add paid
-capacity or change payment settings merely to troubleshoot the project.
-
-If the account is unrestricted and the minimal diagnostic still cannot start,
-provide these run/workflow IDs to GitHub Support. Local passing tests do not
-substitute for successful hosted CI. After the account issue is resolved, run
-`ReviewSense checks` manually on `main` and inspect all steps before updating the status.
+These earlier failures are retained as provenance. The successful runs listed
+above supersede the former pending/blocked status; no further account workaround
+is required to describe the verified CI results.
