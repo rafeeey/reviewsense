@@ -1,18 +1,20 @@
-# J01 implementation plan · Smart Review Summary
+# J01 · Smart Review Summary
 
-**GO for an isolated analytics module.** This is a proposal for the next assignment. No product code or UI change is part of J00.
+[Summarize one batch](../../reviewsense/analytics.py) by passing the prediction labels returned by [predict_reviews](../../reviewsense/model.py). The function uses only the Python standard library and the existing [label order](../../reviewsense/config.py).
 
-**Goal** — Explain what the classifier returned for one accepted batch, including how many reviews had no recognized vocabulary.
+```python
+from reviewsense.analytics import summarize_predictions
 
-**Architecture** — Add one pure function in `reviewsense/analytics.py`, exercised by `tests/test_analytics.py`. Consume only the `prediction` column returned by [predict_reviews](../../reviewsense/model.py). Reuse [LABELS](../../reviewsense/config.py) and Python counting. No model loading, dependency changes, new configuration, Streamlit imports, package-level exports or file I/O.
-
-**Design reference** — [Architecture](ARCHITECTURE.md) and [milestone gates](ROADMAP.md). These contract choices are engineering recommendations for design approval before implementation.
+summary = summarize_predictions(results["prediction"].tolist())
+```
 
 ## Contract
 
-Proposed signature `summarize_predictions(predictions: Sequence[str]) -> dict`. A caller passes `results["prediction"].tolist()`. Accept 1–5,000 exact label strings. Reject a scalar string, bytes, empty input, excess rows, nulls, non-strings, unexpected labels or mixed valid/invalid input with `ValueError` and no input echo. Never silently drop rows. The predictor already validates review text and sets UNKNOWN for zero known features. Do not infer that outcome from low scores, reclassify rows or run training deduplication.
+`summarize_predictions(predictions: Sequence[str]) -> dict` accepts 1–5,000 exact label strings. It raises `ValueError` for scalar strings, bytes, empty or oversized batches, nulls, non-strings and unexpected labels. One invalid item rejects the entire batch. Errors omit input values.
 
-For `["POSITIVE", "UNKNOWN", "NEUTRAL", "POSITIVE"]` the proposed output is
+The predictor assigns UNKNOWN when it recognizes no vocabulary. The summary counts those labels directly, regardless of model scores. Its output contains only aggregate counts, percentages and an Indonesian description.
+
+For `["POSITIVE", "UNKNOWN", "NEUTRAL", "POSITIVE"]` the result is
 
 ```json
 {
@@ -29,16 +31,13 @@ For `["POSITIVE", "UNKNOWN", "NEUTRAL", "POSITIVE"]` the proposed output is
 }
 ```
 
-- Use all accepted predictions as the denominator, including duplicates and abstentions. A known-only percentage would hide coverage. Retain the four rows in `LABELS` order followed by UNKNOWN, even at zero. Compute `100 * count / total` and round only for display. Never adjust a category to force the rounded total to 100.
-- Generate a deterministic Indonesian sentence from counts, following the example order. With zero unknowns, omit the second sentence. With all unknowns, report only that the model recognized no vocabulary in any of the N reviews. A tie needs no winner. Avoid claims about causes, satisfaction, trends or prediction certainty. Return no review text or individual scores.
+- The percentages use all accepted predictions as the denominator, including duplicates and abstentions. The result retains the four rows in `LABELS` order followed by UNKNOWN, even at zero. Each percentage is `100 * count / total`. Round only for display.
+- The summary lists positive, neutral and negative counts in that order, including ties. It adds the vocabulary sentence only for mixed batches with unknowns. When every label is UNKNOWN, it describes vocabulary coverage alone.
 
-## Work sequence after approval
+## Verification
 
-- [ ] **Contract tests.** Create `tests/test_analytics.py` first. Assert the complete example, including summary, order and zero count. Run `python -m pytest -q tests/test_analytics.py` and confirm the intended missing-function failure.
-- [ ] **Validation and counts.** Parameterize invalid cases above, plus a single label, all four outcomes, ties, repeats, missing classes, all UNKNOWN and 5,000 versus 5,001 rows. Add `reviewsense/analytics.py`. Check `known + unknown == total == sum(counts)`, UNKNOWN count equals `unknown`, and percentages sum to approximately 100 even for thirds.
-- [ ] **Description and integration.** Test the zero-unknown and all-unknown sentences. Use the existing synthetic pipeline pattern from [test_model.py](../../tests/test_model.py) with familiar and unseen words. Compare counts to `prediction.value_counts()` with absent labels filled by zero. Assert the input stays unchanged, repeat calls agree, and `json.dumps(result, allow_nan=False)` succeeds.
-- [ ] **Regression gate.** Run the targeted file, `python -m pytest -q`, `python -m ruff check .` and `python -m pip check`. Require all green, review the diff for the two intended paths and verify unchanged model/report hashes. Stop before J02 or UI wiring.
+Run `python -m pytest -q tests/test_analytics.py`. The [tests](../../tests/test_analytics.py) cover the example, validation, size limits, precision, ties, vocabulary coverage, repeatability, input preservation and strict JSON serialization. A synthetic pipeline checks agreement with the prediction column, including an unseen word.
 
-## Review focus
+For `["UNKNOWN", "UNKNOWN"]` the summary reads “Model tidak mengenali kosakata dalam satu pun dari 2 ulasan.” All four distribution rows remain present, with 100% UNKNOWN.
 
-Guard against counting UNKNOWN as neutral, using a known-only denominator, silently dropping missing values, rounding inside the reducer and inventing a dominant class on ties. Existing CSV parser quirks and the phone-number validation issue are [separate adapter concerns](J00-AUDIT.md). J01 operates on already accepted predictions, so neither blocks this scope.
+The [CSV and numeric input findings](J00-AUDIT.md) apply before aggregation. See the [roadmap](ROADMAP.md) for later integration.

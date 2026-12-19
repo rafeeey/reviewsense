@@ -1,17 +1,17 @@
 # ReviewSense v1.1 roadmap
 
-**J00 verdict · GO for J01 only.** [Evidence and independent review](J00-AUDIT.md) · [Frozen baseline](BASELINE.md) · [Proposed architecture](ARCHITECTURE.md) · [J01 plan](J01-READINESS.md)
+**J00 verdict · GO for J01 only.** [Evidence and independent review](J00-AUDIT.md) · [Frozen baseline](BASELINE.md) · [Proposed architecture](ARCHITECTURE.md) · [J01 contract](J01-READINESS.md)
 
 The release should help users understand Indonesian telemedicine reviews, inspect the model's reasoning and take away a safe report. Keep the v1.0 classifier and Streamlit fallback. Make each displayed number traceable to a submitted batch or a clearly labeled historical evaluation.
 
 ## Delivery gates
 
-The sequence is J00 through J07. The dependency column identifies what each deliverable actually consumes. J01–J07 remain future work. Obtain design approval before building new behavior.
+The sequence is J00 through J07. The dependency column identifies what each deliverable actually consumes. J01 implements the summary as a standalone Python function. J02–J07 remain future work. Obtain design approval before building new behavior.
 
 | Stage | Depends on | Acceptance evidence |
 |---|---|---|
 | J00 · Foundation | Frozen v1.0 | Inspect code and history, verify artifact, dataset, split and scores, run regressions, review risks and hand off five documents. No product changes. |
-| J01 · Summary | J00 prediction contract | Four ordered outcomes, explicit denominator, truthful Indonesian description, unknown-only and tie cases, no mutation. Pass the [proposed test matrix](J01-READINESS.md). |
+| J01 · Summary | J00 prediction contract | Four ordered outcomes, explicit denominator, truthful Indonesian description, unknown-only and tie cases, no mutation. Pass the [test matrix](J01-READINESS.md). |
 | J02 · Phrases | J01 batch semantics and fitted vectorizer | Known-class phrase tables show support and a reproducible comparison. Verify repeated tokens, ties, rare terms, absent groups, placeholders, unseen text and no densification of the full matrix. |
 | J03 · Explanation | Frozen model and prediction contract, independent of keyword ranks | Predicted-class signed terms, intercept and residual reconstruct the decision score within tolerance. Check all classes, mixed signs, class mapping, ties and abstention. |
 | J04 · Excel | J01 and J02 plus original prediction rows | Reopen five sheets, reconcile counts and row order, verify literal untrusted text, blank unknown scores, limitations and bounded memory. J03 is optional for this workbook. |
