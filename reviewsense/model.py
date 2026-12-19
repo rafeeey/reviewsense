@@ -38,18 +38,23 @@ def build_pipeline():
     )
 
 
-def predict_reviews(model, texts):
-    """Return predictions without silently turning missing input into 'nan'."""
-    values = list(texts)
+def validate_reviews(values):
+    """Apply the same review and batch bounds to prediction and keyword analysis."""
     if not values:
         raise ValueError("Masukkan minimal satu ulasan.")
     if len(values) > 5000:
         raise ValueError("Maksimal 5.000 ulasan per proses.")
     for text in values:
+        if isinstance(text, str) and len(text) > 5000:
+            raise ValueError("Maksimal 5.000 karakter per ulasan.")
         if not isinstance(text, str) or not any(c.isalpha() for c in duplicate_key(text)):
             raise ValueError("Setiap ulasan harus berisi teks dengan huruf, bukan kosong/angka saja.")
-        if len(text) > 5000:
-            raise ValueError("Maksimal 5.000 karakter per ulasan.")
+
+
+def predict_reviews(model, texts):
+    """Return predictions without silently turning missing input into 'nan'."""
+    values = list(texts)
+    validate_reviews(values)
     probabilities = model.predict_proba(values)
     classes = model.classes_
     output = pd.DataFrame(
