@@ -104,18 +104,30 @@ function validTerms(terms: Term[]) {
 }
 
 function validBatch({ rows, summary: s, keywords: k }: Batch) {
-  const order = [...labels, "UNKNOWN"];
+  if (!Array.isArray(rows) || !rows.length || rows.length !== s?.total) return false;
+
+  const counts: Record<Outcome, number> = { NEGATIVE: 0, NEUTRAL: 0, POSITIVE: 0, UNKNOWN: 0 };
+  for (const [i, row] of rows.entries()) {
+    if (row?.row !== i + 1 || typeof row.review !== "string" || !validResult(row.result)) return false;
+    counts[row.result.prediction]++;
+  }
+
+  const order = [...labels, "UNKNOWN"] as const;
   return (
-    Array.isArray(rows) &&
-    rows.length > 0 &&
-    rows.length === s?.total &&
-    rows.every((r, i) => r?.row === i + 1 && typeof r.review === "string" && validResult(r.result)) &&
+    s.unknown === counts.UNKNOWN &&
+    s.known === rows.length - counts.UNKNOWN &&
     typeof s.summary === "string" &&
+    s.summary.trim().length > 0 &&
     Array.isArray(s.distribution) &&
-    s.distribution.length === 4 &&
-    s.distribution.every(
-      (g, i) => g?.label === order[i] && count(g.count) && probability(g.percentage / 100),
-    ) &&
+    s.distribution.length === order.length &&
+    order.every((label, i) => {
+      const group = s.distribution[i];
+      return (
+        group?.label === label &&
+        group.count === counts[label] &&
+        group.percentage === (100 * counts[label]) / rows.length
+      );
+    }) &&
     validTerms(k?.POSITIVE) &&
     validTerms(k?.NEGATIVE)
   );

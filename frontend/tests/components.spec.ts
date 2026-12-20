@@ -1,6 +1,56 @@
 import { expect, test } from "@playwright/test";
 import fixture from "../../examples/api-v1.json" with { type: "json" };
 
+const { batch } = fixture;
+const [negative, neutral, positive, unknown] = batch.summary.distribution;
+const malformedSummaries = {
+  "numeric string percentage": {
+    distribution: [negative, neutral, { ...positive, percentage: "50" }, unknown],
+  },
+  "null percentage": { distribution: [{ ...negative, percentage: null }, neutral, positive, unknown] },
+  "boolean percentage": {
+    distribution: [negative, { ...neutral, percentage: false }, positive, unknown],
+  },
+  "missing known": { known: undefined },
+  "missing unknown": { unknown: undefined },
+  "missing total": { total: undefined },
+  "missing summary text": { summary: undefined },
+  "missing distribution": { distribution: undefined },
+  "string known": { known: "1" },
+  "fractional unknown": { unknown: 0.5 },
+  "wrong row total": { total: 3 },
+  "wrong known total": { known: 2 },
+  "wrong unknown total": { unknown: 0 },
+  "counts assigned to the wrong labels": {
+    distribution: [
+      { ...positive, label: "NEGATIVE" },
+      neutral,
+      { ...negative, label: "POSITIVE" },
+      unknown,
+    ],
+  },
+  "incorrect count": { distribution: [negative, neutral, { ...positive, count: 2 }, unknown] },
+  "percentages summing to 100 but inconsistent with rows": {
+    distribution: [negative, neutral, { ...positive, percentage: 60 }, { ...unknown, percentage: 40 }],
+  },
+};
+
+for (const [name, change] of Object.entries(malformedSummaries)) {
+  test(`rejects malformed batch: ${name}`, async ({ page }) => {
+    const json = { ...batch, summary: { ...batch.summary, ...change } };
+    await page.route("**/api/v1/analyze/batch", (route) => route.fulfill({ json }));
+    await page.goto("/#/batch");
+    await page.locator("input[type=file]").setInputFiles({
+      name: "a.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("review\nbagus\nqzxvplmnbtr"),
+    });
+    await page.getByRole("button", { name: "Analisis CSV" }).click();
+    await expect(page.getByRole("alert")).toContainText("Format respons");
+    await expect(page.getByRole("button", { name: "Unduh CSV" })).toHaveCount(0);
+  });
+}
+
 test("rejects incomplete data even if the model identity is valid", async ({ page }) => {
   const broken = { ...fixture.explain, result: { ...fixture.explain.result, scores: { NEUTRAL: 1 } } };
   await page.route("**/api/v1/**", (route) => route.fulfill({ json: broken }));
