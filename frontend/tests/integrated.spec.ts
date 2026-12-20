@@ -88,6 +88,11 @@ test("review analysis requires submission and shows the live label and scores", 
   await expect(page.getByText(labels.NEGATIVE, { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Skor rendah/i).first()).toBeVisible();
 
+  await input.fill("Aplikasi sangat membantu");
+  await analyze.click();
+  await expect(page.getByRole("cell", { name: "membantu", exact: true })).toBeVisible();
+  await expect(page.getByText("Skor keputusan", { exact: false }).last()).toBeVisible();
+
   await input.fill("123");
   await analyze.click();
   await expect(page.getByRole("alert")).toContainText(/huruf/i);
@@ -105,7 +110,7 @@ test("batch analysis preserves rows across pages and exports the active file", a
     literal,
     "qzxvplmnbtr",
     "=SUM(1) bagus",
-    ...Array.from({ length: 7 }, (_, i) => `bagus sekali ${i + 4}`),
+    ...Array.from({ length: 7 }, (_, i) => `aplikasi sangat membantu ${i + 4}`),
     "Biasa saja baris terakhir",
   ];
   await upload.setInputFiles({
@@ -153,6 +158,8 @@ test("batch analysis preserves rows across pages and exports the active file", a
 
   await page.getByRole("link", { name: "Wawasan", exact: true }).first().click();
   await expect(page.getByText("Distribusi sentimen", { exact: true }).first()).toBeVisible();
+  const phrase = page.getByRole("row").filter({ has: page.getByText("membantu", { exact: true }) });
+  await expect(phrase.getByRole("cell", { name: /^7 \/ / })).toBeVisible();
   const distribution = page.getByRole("table").filter({ hasText: labels.UNKNOWN });
   for (const entry of summary.distribution) {
     const label = labels[entry.label as keyof typeof labels];

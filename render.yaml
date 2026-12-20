@@ -1,17 +1,16 @@
 services:
   - type: web
-    name: reviewsense
+    name: reviewsense-v11
+    region: singapore
     runtime: docker
     plan: free
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /_stcore/health
+    healthCheckPath: /health
     autoDeployTrigger: "off"
     envVars:
       - key: PORT
-        value: "8501"
-      - key: OMP_NUM_THREADS
-        value: "1"
-      - key: OPENBLAS_NUM_THREADS
-        value: "1"
+        value: "10000"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"

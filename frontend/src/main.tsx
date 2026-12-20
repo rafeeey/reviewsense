@@ -177,7 +177,7 @@ function App() {
         </nav>
         <div className="aside-end">
           <span>ReviewSense</span>
-          <span>v1.1 RC</span>
+          <span>v1.1.0</span>
         </div>
       </aside>
       <div className="workspace">
