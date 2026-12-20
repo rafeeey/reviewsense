@@ -1,12 +1,12 @@
 # ReviewSense v1.1 roadmap
 
-**J00 verdict · GO for J01 only.** [Evidence and independent review](J00-AUDIT.md) · [Frozen baseline](BASELINE.md) · [Proposed architecture](ARCHITECTURE.md) · [J01 contract](J01-READINESS.md) · [J02 contract](J02-KEYWORDS.md)
+**J00 verdict · GO for J01 only.** [Evidence and independent review](J00-AUDIT.md) · [Frozen baseline](BASELINE.md) · [Proposed architecture](ARCHITECTURE.md) · [J01 contract](J01-READINESS.md) · [J02 contract](J02-KEYWORDS.md) · [J03 contract](J03-EXPLAIN.md)
 
 The release should help users understand Indonesian telemedicine reviews, inspect the model's reasoning and take away a safe report. Keep the v1.0 classifier and Streamlit fallback. Make each displayed number traceable to a submitted batch or a clearly labeled historical evaluation.
 
 ## Delivery gates
 
-The sequence is J00 through J07. The dependency column identifies what each deliverable actually consumes. J01 and J02 provide standalone Python functions for summaries and keyword analysis. J03–J07 remain future work. Obtain design approval before building new behavior.
+The sequence is J00 through J07. The dependency column identifies what each deliverable actually consumes. J01–J03 provide standalone Python functions for summaries, keyword analysis and individual explanations. J04–J07 remain future work. Obtain design approval before building new behavior.
 
 | Stage | Depends on | Acceptance evidence |
 |---|---|---|
