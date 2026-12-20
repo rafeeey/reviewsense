@@ -8,20 +8,12 @@ The trained model is included; no training/download or API key is required at st
 Live public demo: https://rafeey7-reviewsense.streamlit.app/
 
 Deployed on [Streamlit Community Cloud](https://share.streamlit.io/) and verified
-on 19 October 2026 (Asia/Jakarta). App sharing is set to **public and searchable**;
-the GitHub repository remains private.
-
-For redeployment:
-Select repository `rafeey7/reviewsense`, branch `main`, entrypoint `app.py`.
-In Advanced settings, choose **Python 3.14**, matching the trained model's environment.
-No secrets or API keys are required. Root requirements.txt includes the exact
-runtime lock, including the scikit-learn/NumPy/SciPy versions used for training.
-Test and lint dependencies are retained separately in requirements-lock.txt.
-
-For this private repository, authorize the host to read the repo, and explicitly
-select public app visibility after deployment. The source repository does not
-have to become public. Verify single predictions, CSV export, and unauthenticated
-access to the live app before announcing a public demo URL.
+on 19 October 2026 (Asia/Jakarta). Treat these as historical observations.
+GitHub now identifies the project as [rafeeey/reviewsense](https://github.com/rafeeey/reviewsense).
+Reconfirm the host connection, visibility and permissions before changing it.
+Keep the fallback on Python 3.14 and `app.py`. The existing Dockerfile and
+Render configuration serve Streamlit. See [v1.1 release evidence](v1.1/RELEASE.md)
+for separate candidate startup and rollback. No cutover is authorized.
 
 Hosting signup/login and agreement to provider terms are completed by the
 account owner. Official
@@ -66,10 +58,9 @@ health check and port 8501. It does not create a database, disk, or paid instanc
 Automatic Render deploys are off; deploy verified commits manually. GitHub Actions
 is now passing, while Render remains an unused alternative.
 
-Connect Render to GitHub with access to `rafeey7/reviewsense`, then create a
-Blueprint from this repository and review the free plan before deploying.
-The repository may remain private: Render needs access to clone it, while the
-resulting web service URL is public. No API secrets are needed by ReviewSense.
+If separately approved, verify Render's access to `rafeeey/reviewsense` and
+review the current plan and Blueprint before deploying. The service URL
+would be public. No API secrets are needed by ReviewSense.
 
 After deployment, verify `/_stcore/health`, one review prediction, and a sample
 CSV upload/download from the public URL. Only then put the live URL in README.

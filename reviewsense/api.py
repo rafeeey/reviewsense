@@ -7,11 +7,12 @@ from threading import Lock
 import anyio
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
-from reviewsense import intake, schemas
+from reviewsense import __version__, intake, schemas
 from reviewsense.analytics import summarize_predictions
-from reviewsense.config import LABELS
+from reviewsense.config import LABELS, ROOT
 from reviewsense.explain import explain_review
 from reviewsense.intake import Rejected
 from reviewsense.keywords import extract_keywords
@@ -39,7 +40,7 @@ async def lifespan(app):
 
 app = FastAPI(
     title="ReviewSense",
-    version="1.1.0",
+    version=__version__,
     lifespan=lifespan,
     docs_url=None,
     redoc_url=None,
@@ -214,3 +215,9 @@ async def analyze(request: Request):
 )
 async def excel(request: Request):
     return await _handle(request, "excel", FORM)
+
+
+# Hash navigation only needs the built index and assets. No catch-all SPA rewrite.
+dist = ROOT / "frontend" / "dist"
+if (dist / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")

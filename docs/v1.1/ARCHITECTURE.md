@@ -90,11 +90,16 @@ Disable access logs including query strings, exception capture and proxy body
 logging. Responses use no-store. The API cannot control browser downloads,
 operating system paging or external proxies.
 
-## J06 browser feasibility
+## J06 browser implementation
 
-Documentation checked 19 December 2026. [Vite](https://vite.dev/guide/) supplies a React TypeScript template. Pin a compatible [Node LTS](https://nodejs.org/en/about/previous-releases) such as 24 across build and CI, lock dependencies, [typecheck separately](https://vite.dev/guide/features.html#typescript) and build [static dist assets](https://vite.dev/guide/static-deploy.html). [shadcn/ui's Vite setup](https://ui.shadcn.com/docs/installation/vite) covers TS aliases and the [Tailwind Vite plugin](https://tailwindcss.com/docs/installation/using-vite). Its [chart integration](https://ui.shadcn.com/docs/components/base/chart) uses Recharts 3. Confirm [React peer alignment](https://www.npmjs.com/package/recharts), chart height and resize behavior in J06. Check [Vite targets](https://vite.dev/guide/build.html#browser-compatibility) and [Tailwind 4 browser requirements](https://tailwindcss.com/docs/upgrade-guide#browser-requirements) together. These are documented integration paths. No frontend build was attempted in J00.
+React and TypeScript use hash routes, a Vite static build and Tailwind CSS.
+A local shadcn/ui-style native button uses class-variance-authority.
+Recharts loads with batch distributions. All fonts, illustrations and scripts
+are local. The Vite development proxy preserves the original Host. In a built
+checkout FastAPI mounts `frontend/dist` after its API routes. Restart after
+the first build. No router rewrite, service worker or review history store.
 
-| View | Data and interaction |
+| View | Behavior |
 |---|---|
 | Overview | Start a review or upload. Show only active batch figures, otherwise onboarding. |
 | Review Analyzer | Submit once, inspect labeled scores, abstention, limitations and optional explanation. |
@@ -103,13 +108,15 @@ Documentation checked 19 December 2026. [Vite](https://vite.dev/guide/) supplies
 | Reports | Generate XLSX from the active file, disclose retransmission and handle model mismatch. |
 | Model Performance | Show versioned historical metrics, actual-by-predicted matrix, neutral weakness and pre-abstention caveat, separate from batch data. |
 
-Use a small typed fetch client and local form state. [Lift](https://react.dev/learn/managing-state) only the active file, result and model identity to the nearest shared owner. Clear on reset, replacement or reload. No persistent browser history of reviews, query-string text or global store. Use only public configuration in [Vite variables](https://vite.dev/guide/env-and-mode.html). Abort superseded requests and ignore late replies. Submit [FormData](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects) with the browser's boundary. Validate status and media type before saving a Blob, revoke the object URL and show errors in-page.
+The typed fetch client checks status, media type, model identity and response
+fields. Editing, replacing or clearing input cancels pending requests. The
+60-second browser timeout stops waiting. An already-running inference can
+finish on the server. CSV and XLSX downloads require the same model digest and
+revoke their Blob URLs. Shared state holds the active file, result, theme and
+draft only in memory. Navigation uses no review text. Tables retain numeric
+values alongside charts, with named scroll regions on narrow screens.
 
-Provide idle, loading, success, empty, all-unknown, validation, timeout and retry states. Do not show stale results or fabricated progress. Preserve Indonesian labels. Test keyboard navigation, focus recovery, announced [status changes](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), explicit text alongside [color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), contrast in light and dark themes and [320 CSS pixel reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Stack panels on narrow screens and confine horizontal scrolling to wide tables. Final visual design is deferred.
+## J07 release
 
-## J07 migration and rollback
-
-1. Keep Streamlit primary while J01–J04 qualify offline. Establish synthetic fixtures for label, scores, abstention, invalid rows, file limits, CSV escaping, metric display and approved parser differences.
-2. Validate J05 responses and files against Python fixtures. Build J06 against the same contract. Verify direct navigation, keyboard, mobile, retry, stale results, re-upload, empty and error cases. Confirm row order, known scores within tolerance, equal labels, counts, file contents and safe logs independently.
-3. Evaluate static hosting plus a [Python web service](https://render.com/docs/deploy-fastapi) or one origin serving the built assets alongside the API. Reserve API routes before any [SPA fallback rewrite](https://render.com/docs/redirects-rewrites). [Render free hosting](https://render.com/docs/free) supports previews but can sleep after 15 minutes and take about a minute to wake. Files are ephemeral and instance hours shared. [Existing deployment notes](../DEPLOYMENT.md) record a payment-card prompt. Eligibility, capacity and always-on cost need reconfirmation. No hosting commitment.
-4. Before cutover, measure cold and warm readiness, peak memory, latency and concurrent refusal under the largest admitted CSV and XLSX workload. Verify timeout recovery, temp cleanup and health failure. Require an independent parity report, explicit approval and a tested path back to the preserved Streamlit URL and pinned commit. If readiness, privacy or output parity fails, keep or restore Streamlit and disable the new entry point. No live changes in J00.
+See [verification, limitations and rollback](RELEASE.md). Keep the original
+Streamlit entry point until an approved replacement passes hosted checks.
