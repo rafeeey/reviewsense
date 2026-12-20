@@ -1,6 +1,33 @@
-# ReviewSense v1.1 release candidate
+# ReviewSense v1.1 verification record
 
-Base `bfc5913`. One isolated branch and one PR. Streamlit stays primary.
+See the [release notes](RELEASE-NOTES.md) and [deployment guide](../DEPLOYMENT.md).
+
+## Release build
+
+Based on `67452b1`, [PR #6](https://github.com/rafeeey/reviewsense/pull/6)
+keeps the original classifier, metrics, split and Streamlit entry point.
+[Linux CI on 3822475](https://github.com/rafeeey/reviewsense/actions/runs/50696864088)
+passed 140 Python tests, pip check, Ruff, type checking, lint, the production
+build, 21 browser fixtures and four integrated Chromium tests. The latter
+ran against the non-root Docker image with a 512 MiB limit. Including
+container creation and one-second polling, readiness took 4.866 seconds.
+Peak cgroup memory was 166.5 MiB for the small browser fixtures. These
+figures do not estimate a maximum batch or a hosted wake from sleep.
+
+Chrome also passed the four integrated tests locally. A separate synthetic
+14-row check verified the model SHA-256, prediction and explanation parity,
+keyword output, CSV row count and five reopened workbook sheets with no
+formula cells. The API rejected a foreign origin, a stale model digest,
+an oversized body and an extra JSON field without echoing the sentinel.
+Browser checks cover console, URL, history state and browser storage.
+
+Publish `v1.1.0` only after owner approval and a successful merge. Confirm
+the draft targets the merged `main` and that the final checks passed.
+
+## Original candidate
+
+The following J04–J07 checks predate PR #5's merge. At that time the base
+was `bfc5913` and Streamlit was the primary demo.
 Use the existing Python functions behind a same-origin API and a static React client.
 Keep reviews only for the current request or active page. Recompute exports from the input.
 
@@ -80,7 +107,7 @@ Captured server output contained no review, filename or query markers. This
 checks retention at the end of the probe, without continuous filesystem tracing.
 No production traffic, proxy, crash reporting or hosted logs were inspected.
 
-### Rollout and rollback
+### Original rollout and rollback decision
 
 The candidate is for owner review. Keep [Streamlit](https://rafeey7-reviewsense.streamlit.app/)
 primary. No deployment, tag or automatic merge. The existing container targets

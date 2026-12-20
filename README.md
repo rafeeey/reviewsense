@@ -2,21 +2,25 @@
 
 **Indonesian telemedicine review sentiment analysis, from a reproducible dataset audit to an interactive app.**
 
-ReviewSense classifies Indonesian application reviews as **positive, neutral, or negative** using TF-IDF + Logistic Regression. The Streamlit app supports individual reviews, CSV batches, and inspection of actual model results.
+ReviewSense uses TF-IDF and logistic regression to classify Indonesian app reviews as **positive, neutral, or negative**. Reviews without recognized features return **UNKNOWN**.
 
 **[Open the v1.0 Streamlit demo →](https://rafeey7-reviewsense.streamlit.app/)** — no login required. Idle apps may need time to wake up.
 
-![Example prediction in the ReviewSense interface](docs/images/dashboard.png)
+## ReviewSense v1.1
 
-## v1.1 release candidate
-
-The new Indonesian workspace combines single-review explanations, batch
-summaries, sentiment-specific phrases, CSV and five-sheet Excel downloads.
-The historical model panel uses the frozen evaluation. Streamlit remains
-the primary demo. [Verification and rollback](docs/v1.1/RELEASE.md) ·
-[API contract](docs/v1.1/ARCHITECTURE.md) · [Synthetic examples](examples/api-v1.json)
+Enter a review to see which phrases influenced the prediction, or upload a
+[sample CSV](examples/reviews.csv) to compare sentiment groups and their
+keywords. Download the results as CSV or a five-sheet Excel workbook.
+The model panel shows the original held-out evaluation.
 
 ![ReviewSense workspace with synthetic examples](docs/images/v11-overview.png)
+
+[Batch insights](docs/images/v11-insights.png) · [Mobile view](docs/images/v11-mobile.png) ·
+[API contract](docs/v1.1/ARCHITECTURE.md) · [Release notes](docs/v1.1/RELEASE-NOTES.md)
+
+## Run v1.1 locally
+
+Use the [Docker instructions](docs/DEPLOYMENT.md) or build from source.
 
 Use Python 3.14 and Node 24 LTS (see `frontend/.nvmrc`). From the repository root
 in PowerShell, build before starting the single local server.
@@ -104,7 +108,8 @@ flowchart LR
     D --> E[Fit TF-IDF + classifier on train]
     E --> F[Compare with baseline on holdout]
     E --> G[Saved pipeline]
-    G --> H[Streamlit predictions]
+    G --> H[FastAPI and React]
+    G --> I[Streamlit fallback]
 ```
 
 The split contains **14,406 training** and **3,602 testing** reviews with zero normalized-text overlap. TF-IDF vocabulary and IDF weights are fit only on train. Rating, platform, app name, sentiment, and complexity weights are not predictor inputs. Cleaning retains negations such as `tidak` and `nggak`.
@@ -149,7 +154,9 @@ GitHub Actions is configured for pushes to `main`, pull requests, and manual run
 See [local validation](reports/VALIDATION.md) and [live Actions status](https://github.com/rafeeey/reviewsense/actions/workflows/ci.yml).
 **Historical v1.0 checks**, verified on 20 October 2026, three consecutive runs completed successfully, including dependency installation, Ruff lint, and pytest: [39185585894](https://github.com/rafeeey/reviewsense/actions/runs/39185585894), [39183619572](https://github.com/rafeeey/reviewsense/actions/runs/39183619572), and [39181954439](https://github.com/rafeeey/reviewsense/actions/runs/39181954439). The earlier startup failures and account warning are historical; they are no longer a current CI blocker. See [CI status and history](docs/CI_STATUS.md).
 
-The [public demo](https://rafeey7-reviewsense.streamlit.app/) is deployed on Streamlit Community Cloud with Python 3.14 and `app.py`. Anonymous access, health, a single prediction, and CSV upload/prediction/download were verified on 19 October 2026. Runtime dependencies are pinned to match the model, with PyArrow 24 matching the host's compatibility adjustment. Docker and Render configuration are available as alternatives: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Render setup was paused when card verification was requested. Deployment verification and successful GitHub Actions runs are recorded separately.
+CI builds the production image and exercises the browser flows with a 512 MiB
+container limit. See [deployment and rollback](docs/DEPLOYMENT.md) and the
+[verification record](docs/v1.1/RELEASE.md).
 
 ## Limitations and next experiments
 
