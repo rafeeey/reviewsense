@@ -1,6 +1,7 @@
-# Architecture proposal · ReviewSense v1.1
+# ReviewSense v1.1 architecture
 
-**Decision for planning.** Retain one Python package, expose it through one FastAPI service and serve a Vite-built React application. Streamlit stays available through independent parity review. The choices below are proposals for subsequent design approval. J00 added no endpoints, dependencies or UI.
+Keep one Python package, one FastAPI service and a same-origin static React application.
+Streamlit remains the primary demo. See [release evidence](RELEASE.md).
 
 ## Boundaries and alternatives
 
@@ -17,7 +18,7 @@ Today [app.py](../../app.py) caches a checksum-verified joblib model, reads metr
 | J01 · `reviewsense/analytics.py` | Count `predict_reviews` labels only. [Contract and example](J01-READINESS.md). | Check fixed order, missing classes, abstentions, totals and ties. Never use training cleanup on an uploaded batch. |
 | J02 · `reviewsense/keywords.py` | Transform original reviews once with fitted `tfidf`. Look up approved columns in `vocabulary_` and count sparse nonzero entries. See the [J02 contract](J02-KEYWORDS.md). | Test hand-counted groups, repeated terms, thresholds, class absence and deterministic ties. Limit displayed terms. |
 | J03 · `reviewsense/explain.py` | Use the same raw input, fitted `tfidf` and `classifier`. Read active columns only. | Assert the additive identity for each class and top-k truncation, including negative contributions. Test zero vectors and shuffled label order. |
-| J04 · `reviewsense/report.py` | Consume verified batch rows, summary, keywords and model metadata. Write XLSX in memory. `openpyxl==3.1.5` is in the full lock only. Declare it in the report runtime at J04. | Reopen with formulas visible. Verify sheet names, row counts, number formats, missing values, text safety, Unicode and size bounds. |
+| J04 · `reviewsense/report.py` | Use verified predictions and model identity. Write XLSX in memory with openpyxl 3.1.5 in both locks. | Reopen with formulas visible. Verify sheet names, row counts, number formats, missing values, text safety, Unicode and size bounds. |
 
 **J02 scoring.** [Keyword extraction](J02-KEYWORDS.md) ranks up to 10 approved phrases for each of POSITIVE and NEGATIVE. A phrase needs support in at least three reviews from that group. Contrast compares its prevalence against all other known predictions, including neutral, in percentage points. With no comparator, rank by support and return null comparison fields. UNKNOWN rows are excluded.
 
@@ -27,9 +28,19 @@ Today [app.py](../../app.py) caches a checksum-verified joblib model, reads metr
 
 **J04 workbook.** Executive Summary, Sentiment Distribution, Keywords, Predictions and Model Limitations. Include model SHA, denominator, support and score caveats. Preserve source order and original review text only in the user-requested prediction export. Write untrusted strings as explicit literal text throughout, never inferred formulas, links or macros. Reject unsupported controls with a safe row error. Test `=`, `+`, `-`, `@`, leading whitespace, embedded quotes/newlines and term cells. Inspect reopened cell types and external relationships. Reuse `csv_for_download` for CSV only. XLSX percentages must use fractions under percentage formats, blanks for unavailable values and static numbers for totals. Measure the largest accepted export.
 
-## J05 proposed wire contract
+**Implemented J04.** `build_report(frame, vectorizer, model_sha256)` accepts the trusted
+prediction frame, its fitted vectorizer and verified identity. It computes J01 and
+J02 once, uses static cells and retains original review strings only in Predictions.
+The pinned openpyxl 3.1.5 worksheet writer uses an in-memory XML buffer to avoid
+temporary plaintext. Recheck this private writer integration on upgrades.
 
-Use `/api/v1` except for health. These operations are proposals. Bind examples and negative fixtures to OpenAPI before UI work. All successful analysis responses carry the full `model_sha256` in JSON or a file response header `X-Model-SHA256`. Do not treat the package version as the artifact ID.
+## J05 wire contract
+
+Install `requirements-lock.txt`, run `python -m uvicorn reviewsense.api:app --no-access-log --workers 1 --limit-concurrency 16`
+and read [OpenAPI](http://127.0.0.1:8000/openapi.json), [synthetic responses](../../examples/api-v1.json)
+and [typed fields](../../reviewsense/schemas.py). The examples use `Biasa saja`,
+a batch of `bagus` and `qzxvplmnbtr`, and a non-string input. Successful analyses
+carry `model_sha256` in JSON or `X-Model-SHA256` in files. Package version is separate.
 
 | Method and path | Input | Success (200) |
 |---|---|---|
@@ -37,28 +48,58 @@ Use `/api/v1` except for health. These operations are proposals. Bind examples a
 | `GET /api/v1/model/metrics` | None | `model_sha256`, `package_version`, ordered `labels`, `evaluated_at_utc`, `train_rows`, `test_rows`, `accuracy`, `macro_f1`, `weighted_f1`, `per_class` (precision, recall, F1, support), `confusion_matrix`, majority comparator and `abstention_applied:false`. Return only allowlisted values from the verified report. |
 | `POST /api/v1/predict` | JSON `{"review":"Biasa saja"}` | SHA and one `result` as defined below. |
 | `POST /api/v1/analyze/batch` | Multipart `file`, one CSV | SHA, `rows` in input order with one-based parsed row number, review and result, `summary` per J01 and `keywords` per J02. `Accept: text/csv` requests the existing escaped prediction CSV instead. |
-| `POST /api/v1/explain` | Same JSON as predict | SHA, result and `explanation` with class, intercept, decision score, signed terms and remainder. On abstention use null and reason `no_known_vocabulary`. |
+| `POST /api/v1/explain` | Same JSON as predict | SHA, result and `explanation` for `result.prediction`, with intercept, decision score, signed terms and remainder. On abstention use null and reason `no_known_vocabulary`. |
 | `POST /api/v1/reports/excel` | Same CSV, reprocessed under the same limits | Binary XLSX attachment, fixed safe filename, MIME `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`. |
 
 A known result contains `prediction`, `has_known_vocabulary:true`, `model_score` (maximum) and `scores` keyed by `NEGATIVE`, `NEUTRAL` and `POSITIVE` from `classes_`. Values are finite model probabilities in [0,1] summing to approximately one. For UNKNOWN return `{"prediction":"UNKNOWN","has_known_vocabulary":false,"model_score":null,"scores":null}`. Never serialize NaN or add a fourth probability. Preserve the existing low-score hint below 0.6 as a display heuristic.
 
 **Validation and errors**
 
-- Accept a strict JSON string field, wrap it in a one-element list, cap original text at 5,000 characters and reuse classifier validation. Bound JSON bytes before decoding. CSV must be UTF-8, optionally with BOM, ≤5,242,880 file bytes, 1–5,000 parsed rows, exactly one `review` header. Ignore extra columns within a bounded header width. Propose at most 64 columns and test a 65-column rejection before building a DataFrame. Before pandas inference, check header uniqueness and require each record to have exactly the header width using a quote-aware CSV parser. Test missing and excess fields, quoted commas, escaped quotes and embedded newlines. A mismatched record can silently become an implicit pandas index. Preserve 5,001-row lookahead. Reject a bad batch atomically. Agree on blank lines, NA tokens and phone-only strings against the [observations](J00-AUDIT.md) before parity sign-off. Duplicate-header and width rejection are proposed tightenings.
-- For export or follow-up explanation, send the original input and optional `X-Expected-Model-SHA256` from the active result. Reject a different artifact with 409 and require reanalysis. Clear results on input change. Recompute on the server. Never trust client-supplied predictions.
-- Return `{"error":{"code":"invalid_review","message":"Invalid review","row":3}}`, omitting row when inapplicable. Use 400 for malformed data, 413 for byte limits, 415 for unsupported media, 422 for contract violations, 429 for saturation, 503 for unavailable model and a generic 500 for unexpected errors. Limit error count. Replace [validation errors](https://fastapi.tiangolo.com/tutorial/handling-errors/) with safe messages. Never echo bodies, parser details, filenames or paths.
+- One JSON review string (64 KiB body) or one multipart `file` (5 MiB file,
+  16 KiB framing allowance, at most eight 4 KiB part headers). Read for at most 30 s.
+  UTF-8 CSV with optional BOM, 1–64 distinct headers including exact `review`,
+  matching quote-aware widths and 1–5,000 data records. Row numbers count parsed
+  records from one. Quoted commas and newlines survive. Empty records invalidate
+  the batch. Literal NA is text. Extra columns are ignored after width validation.
+- Reject reviews over 5,000 characters, unsupported XML controls, missing letters
+  after decoding entities and NFKC but before contact substitution (including
+  phone-only strings), duplicate JSON keys or classifier validation failures.
+  These intake decisions intentionally differ from v1.0 pandas inference, silent
+  blank skipping, duplicate header renaming and phone substitution. No change to
+  label semantics. The email rule skips redundant suffix attempts on long tokens.
+- Send the active `X-Expected-Model-SHA256` on follow-up POSTs. On 409 clear
+  results and reanalyze. Each export reprocesses the original file.
+- Failures use `{"error":{"code":"invalid_review","message":"Invalid review","row":3}}`,
+  with row only when applicable. Malformed data 400, foreign origin 403,
+  read timeout 408, mismatch 409, too large 413, unsupported media 415,
+  contract violation 422, busy 429, unavailable 503, unexpected failure 500.
+  See [FastAPI error handling](https://fastapi.tiangolo.com/tutorial/handling-errors/).
 
 **Serving and privacy**
 
-Load one trusted local artifact per worker at startup. Check SHA against metadata and metrics, serving versions against approved model requirements, and fitted class order against labels. Fail closed on mismatch. A co-located hash detects drift but cannot authenticate a replaced pair. Restrict artifact provenance and never accept uploaded models ([scikit-learn persistence](https://scikit-learn.org/stable/model_persistence.html)). Check NumPy, SciPy, scikit-learn, joblib and pandas for the serving path. Retain the training Streamlit version as provenance without requiring it in an API-only runtime. Extract startup and CSV helpers in J05 under regression tests. Do not import `app.py`. FastAPI needs an explicit compatible dependency and lock then. Check the existing Starlette, multipart and Uvicorn pins together.
+[Startup](../../reviewsense/serving.py) pins model bytes and LF-normalized report
+digests, matches metadata, five serving versions and fitted contract. Only trusted
+repository artifacts may be loaded. The dependency lock includes FastAPI 0.168.3,
+Starlette 1.8.0, python-multipart 0.0.32 and Uvicorn 0.54.0. One admission slot
+covers bounded body reads through worker-thread parsing, scoring and serialization.
+Health and metrics remain independent. Use the 16-connection transport cap above
+to bound pending downloads after serialization. The server itself can return a
+plain 503 at this outer limit. Multipart callbacks buffer one file without
+spooling. Same origin only, no cross-origin credentials or persistent history.
+Disable access logs including query strings, exception capture and proxy body
+logging. Responses use no-store. The API cannot control browser downloads,
+operating system paging or external proxies.
 
-Start with one worker and one bounded CPU job at a time, off the asynchronous event loop. Cap request bytes before parsing, allow bounded multipart overhead and restrict part count. Avoid unbounded buffering and inspect [multipart spooling](https://fastapi.tiangolo.com/tutorial/request-files/) before promising memory-only processing. Disable persistent upload storage, close temporary files on every exit, set `Cache-Control: no-store` for analysis, and review proxy, crash and telemetry capture. Log only request ID, route template, status, timing and aggregate sizes. Never log text, extracted terms, bodies or filenames. Test with synthetic markers across success and failure. Prefer no cross-origin access. For split hosts [allowlist exact origins](https://fastapi.tiangolo.com/tutorial/cors/), necessary methods and headers, no credentials, and expose attachment and model headers. CORS is no substitute for request limits.
+## J06 browser implementation
 
-## J06 browser feasibility
+React and TypeScript use hash routes, a Vite static build and Tailwind CSS.
+A local shadcn/ui-style native button uses class-variance-authority.
+Recharts loads with batch distributions. All fonts, illustrations and scripts
+are local. The Vite development proxy preserves the original Host. In a built
+checkout FastAPI mounts `frontend/dist` after its API routes. Restart after
+the first build. No router rewrite, service worker or review history store.
 
-Documentation checked 19 December 2026. [Vite](https://vite.dev/guide/) supplies a React TypeScript template. Pin a compatible [Node LTS](https://nodejs.org/en/about/previous-releases) such as 24 across build and CI, lock dependencies, [typecheck separately](https://vite.dev/guide/features.html#typescript) and build [static dist assets](https://vite.dev/guide/static-deploy.html). [shadcn/ui's Vite setup](https://ui.shadcn.com/docs/installation/vite) covers TS aliases and the [Tailwind Vite plugin](https://tailwindcss.com/docs/installation/using-vite). Its [chart integration](https://ui.shadcn.com/docs/components/base/chart) uses Recharts 3. Confirm [React peer alignment](https://www.npmjs.com/package/recharts), chart height and resize behavior in J06. Check [Vite targets](https://vite.dev/guide/build.html#browser-compatibility) and [Tailwind 4 browser requirements](https://tailwindcss.com/docs/upgrade-guide#browser-requirements) together. These are documented integration paths. No frontend build was attempted in J00.
-
-| View | Data and interaction |
+| View | Behavior |
 |---|---|
 | Overview | Start a review or upload. Show only active batch figures, otherwise onboarding. |
 | Review Analyzer | Submit once, inspect labeled scores, abstention, limitations and optional explanation. |
@@ -67,13 +108,15 @@ Documentation checked 19 December 2026. [Vite](https://vite.dev/guide/) supplies
 | Reports | Generate XLSX from the active file, disclose retransmission and handle model mismatch. |
 | Model Performance | Show versioned historical metrics, actual-by-predicted matrix, neutral weakness and pre-abstention caveat, separate from batch data. |
 
-Use a small typed fetch client and local form state. [Lift](https://react.dev/learn/managing-state) only the active file, result and model identity to the nearest shared owner. Clear on reset, replacement or reload. No persistent browser history of reviews, query-string text or global store. Use only public configuration in [Vite variables](https://vite.dev/guide/env-and-mode.html). Abort superseded requests and ignore late replies. Submit [FormData](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects) with the browser's boundary. Validate status and media type before saving a Blob, revoke the object URL and show errors in-page.
+The typed fetch client checks status, media type, model identity and response
+fields. Editing, replacing or clearing input cancels pending requests. The
+60-second browser timeout stops waiting. An already-running inference can
+finish on the server. CSV and XLSX downloads require the same model digest and
+revoke their Blob URLs. Shared state holds the active file, result, theme and
+draft only in memory. Navigation uses no review text. Tables retain numeric
+values alongside charts, with named scroll regions on narrow screens.
 
-Provide idle, loading, success, empty, all-unknown, validation, timeout and retry states. Do not show stale results or fabricated progress. Preserve Indonesian labels. Test keyboard navigation, focus recovery, announced [status changes](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), explicit text alongside [color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), contrast in light and dark themes and [320 CSS pixel reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Stack panels on narrow screens and confine horizontal scrolling to wide tables. Final visual design is deferred.
+## J07 release
 
-## J07 migration and rollback
-
-1. Keep Streamlit primary while J01–J04 qualify offline. Establish synthetic fixtures for label, scores, abstention, invalid rows, file limits, CSV escaping, metric display and approved parser differences.
-2. Validate J05 responses and files against Python fixtures. Build J06 against the same contract. Verify direct navigation, keyboard, mobile, retry, stale results, re-upload, empty and error cases. Confirm row order, known scores within tolerance, equal labels, counts, file contents and safe logs independently.
-3. Evaluate static hosting plus a [Python web service](https://render.com/docs/deploy-fastapi) or one origin serving the built assets alongside the API. Reserve API routes before any [SPA fallback rewrite](https://render.com/docs/redirects-rewrites). [Render free hosting](https://render.com/docs/free) supports previews but can sleep after 15 minutes and take about a minute to wake. Files are ephemeral and instance hours shared. [Existing deployment notes](../DEPLOYMENT.md) record a payment-card prompt. Eligibility, capacity and always-on cost need reconfirmation. No hosting commitment.
-4. Before cutover, measure cold and warm readiness, peak memory, latency and concurrent refusal under the largest admitted CSV and XLSX workload. Verify timeout recovery, temp cleanup and health failure. Require an independent parity report, explicit approval and a tested path back to the preserved Streamlit URL and pinned commit. If readiness, privacy or output parity fails, keep or restore Streamlit and disable the new entry point. No live changes in J00.
+See [verification, limitations and rollback](RELEASE.md). Keep the original
+Streamlit entry point until an approved replacement passes hosted checks.

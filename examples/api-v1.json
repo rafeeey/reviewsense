@@ -1,0 +1,90 @@
+{
+  "explain": {
+    "model_sha256": "c3340f807b0eae12f466448e66639350eb0c15a2ca5be26ba8a7c2b1eca092cd",
+    "result": {
+      "prediction": "NEUTRAL",
+      "has_known_vocabulary": true,
+      "model_score": 0.8543797008940694,
+      "scores": {
+        "NEGATIVE": 0.05071789046926442,
+        "NEUTRAL": 0.8543797008940694,
+        "POSITIVE": 0.0949024086366661
+      }
+    },
+    "explanation": {
+      "decision_score": 1.673874538521481,
+      "intercept": 0.10601452981130982,
+      "contributions": [],
+      "remainder": 1.5678600087101713,
+      "terms_withheld": true
+    },
+    "reason": null
+  },
+  "batch": {
+    "model_sha256": "c3340f807b0eae12f466448e66639350eb0c15a2ca5be26ba8a7c2b1eca092cd",
+    "rows": [
+      {
+        "row": 1,
+        "review": "bagus",
+        "result": {
+          "prediction": "POSITIVE",
+          "has_known_vocabulary": true,
+          "model_score": 0.9957292344183445,
+          "scores": {
+            "NEGATIVE": 0.0006079893560222974,
+            "NEUTRAL": 0.0036627762256332304,
+            "POSITIVE": 0.9957292344183445
+          }
+        }
+      },
+      {
+        "row": 2,
+        "review": "qzxvplmnbtr",
+        "result": {
+          "prediction": "UNKNOWN",
+          "has_known_vocabulary": false,
+          "model_score": null,
+          "scores": null
+        }
+      }
+    ],
+    "summary": {
+      "total": 2,
+      "known": 1,
+      "unknown": 1,
+      "distribution": [
+        {
+          "label": "NEGATIVE",
+          "count": 0,
+          "percentage": 0.0
+        },
+        {
+          "label": "NEUTRAL",
+          "count": 0,
+          "percentage": 0.0
+        },
+        {
+          "label": "POSITIVE",
+          "count": 1,
+          "percentage": 50.0
+        },
+        {
+          "label": "UNKNOWN",
+          "count": 1,
+          "percentage": 50.0
+        }
+      ],
+      "summary": "1 dari 2 ulasan diprediksi positif, 0 netral, dan 0 negatif. Kosakata 1 ulasan tidak dikenali model."
+    },
+    "keywords": {
+      "POSITIVE": [],
+      "NEGATIVE": []
+    }
+  },
+  "invalid": {
+    "error": {
+      "code": "invalid_review",
+      "message": "Invalid review"
+    }
+  }
+}

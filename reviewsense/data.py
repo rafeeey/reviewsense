@@ -11,13 +11,23 @@ import pandas as pd
 from reviewsense.config import DATA_FILE, DATA_SHA256, DATA_URL, LABELS
 
 
+def decoded_text(value: str) -> str:
+    return unicodedata.normalize("NFKC", html.unescape(value)).lower()
+
+
 def clean_text(value: str) -> str:
     """Normalize text without dropping Indonesian negation or stemming."""
     if not isinstance(value, str):
         return ""
-    text = unicodedata.normalize("NFKC", html.unescape(value)).lower()
+    text = decoded_text(value)
     text = re.sub(r"https?://\S+|www\.\S+", " tautan ", text)
-    text = re.sub(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", " email ", text)
+    if "@" in text:
+        # If a local part fails, none of its suffixes can match. Skip the whole run.
+        text = re.sub(
+            r"([\w.+-]+@[\w.-]+\.[a-z]{2,})|[\w.+-]+",
+            lambda match: " email " if match[1] else match[0],
+            text,
+        )
     text = re.sub(r"(?<!\w)\+?\d[\d\s().-]{7,}\d(?!\w)", " nomor ", text)
     return re.sub(r"\s+", " ", text).strip()
 

@@ -18,5 +18,26 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-lock.txt
       - run: python -m pip install -r requirements-lock.txt
+      - run: python -m pip check
       - run: python -m ruff check .
       - run: python -m pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm run build
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Check the production UI against the local API
+        run: |
+          python -m uvicorn reviewsense.api:app --no-access-log --workers 1 --limit-concurrency 16 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+          APP_URL=http://127.0.0.1:8000 npm --prefix frontend run e2e

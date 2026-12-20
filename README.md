@@ -4,9 +4,46 @@
 
 ReviewSense classifies Indonesian application reviews as **positive, neutral, or negative** using TF-IDF + Logistic Regression. The Streamlit app supports individual reviews, CSV batches, and inspection of actual model results.
 
-**[Open the public demo →](https://rafeey7-reviewsense.streamlit.app/)** — no login required. Hosted on Streamlit Community Cloud; idle apps may need time to wake up.
+**[Open the v1.0 Streamlit demo →](https://rafeey7-reviewsense.streamlit.app/)** — no login required. Idle apps may need time to wake up.
 
 ![Example prediction in the ReviewSense interface](docs/images/dashboard.png)
+
+## v1.1 release candidate
+
+The new Indonesian workspace combines single-review explanations, batch
+summaries, sentiment-specific phrases, CSV and five-sheet Excel downloads.
+The historical model panel uses the frozen evaluation. Streamlit remains
+the primary demo. [Verification and rollback](docs/v1.1/RELEASE.md) ·
+[API contract](docs/v1.1/ARCHITECTURE.md) · [Synthetic examples](examples/api-v1.json)
+
+![ReviewSense workspace with synthetic examples](docs/images/v11-overview.png)
+
+Use Python 3.14 and Node 24 LTS (see `frontend/.nvmrc`). From the repository root
+in PowerShell, build before starting the single local server.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+.\.venv\Scripts\python.exe -m uvicorn reviewsense.api:app --workers 1 --limit-concurrency 16 --no-access-log
+```
+
+Open [the workspace](http://127.0.0.1:8000/) or [OpenAPI](http://127.0.0.1:8000/openapi.json).
+For hot reload, leave the API running and use `npm --prefix frontend run dev`
+in another terminal. The Vite proxy preserves the browser origin.
+From `frontend/` run `npm run typecheck`, `npm run lint`, `npm test`, and
+`npm run e2e` (API running). Local tests use Chrome. Set
+`$env:APP_URL="http://127.0.0.1:8000"` for production-build tests. Stop a
+separate Vite dev process before starting the test-managed one.
+
+Use synthetic or de-identified reviews. CSV requires UTF-8 and one exact
+`review` column. Limits are 5 MiB, 5,000 rows, 64 unique column names and
+5,000 characters per review. Blank records, shifted fields and phone-only
+inputs fail the batch. Literal NA remains text. UNKNOWN stays in summary
+totals and has no probability. File exports resend the original CSV and include
+review text. Treat downloaded files as sensitive. Use text import for CSV and
+avoid enabling spreadsheet formulas.
 
 ## Measured results
 
@@ -27,7 +64,7 @@ Evaluation uses **3,602 held-out reviews**, a stratified 80/20 split with seed 4
 
 Evidence: [metrics](reports/metrics.json), [confusion matrix](reports/confusion_matrix.csv), [model card](docs/MODEL_CARD.md), [split manifest](reports/split_manifest.csv).
 
-## Run locally
+## Run the Streamlit fallback
 
 Requires **Python 3.14**. Verified on Windows with Python 3.14.2. The trained model is included (under 1 MB), so app startup does not download data or train.
 
@@ -89,7 +126,8 @@ The 79 unusable texts include 52 missing reviews. Changes include Unicode/case/w
 ## Project layout
 
 ```text
-app.py                    Streamlit interface
+app.py                    Streamlit fallback
+frontend/                 React workspace and browser tests
 reviewsense/              Dataset, cleaning, training, inference
 models/                   Trained pipeline and provenance metadata
 reports/                  Actual metrics and split manifest
@@ -108,10 +146,10 @@ src/explore_review.py     Original beginner Pandas exercise
 ```
 
 GitHub Actions is configured for pushes to `main`, pull requests, and manual runs.
-See [local validation](reports/VALIDATION.md) and [live Actions status](https://github.com/rafeey7/reviewsense/actions/workflows/ci.yml).
-**Remote CI is confirmed passing.** Verified on 20 October 2026: three consecutive runs completed successfully, including dependency installation, Ruff lint, and pytest: [39185585894](https://github.com/rafeey7/reviewsense/actions/runs/39185585894), [39183619572](https://github.com/rafeey7/reviewsense/actions/runs/39183619572), and [39181954439](https://github.com/rafeey7/reviewsense/actions/runs/39181954439). The earlier startup failures and account warning are historical; they are no longer a current CI blocker. See [CI status and history](docs/CI_STATUS.md).
+See [local validation](reports/VALIDATION.md) and [live Actions status](https://github.com/rafeeey/reviewsense/actions/workflows/ci.yml).
+**Historical v1.0 checks**, verified on 20 October 2026, three consecutive runs completed successfully, including dependency installation, Ruff lint, and pytest: [39185585894](https://github.com/rafeeey/reviewsense/actions/runs/39185585894), [39183619572](https://github.com/rafeeey/reviewsense/actions/runs/39183619572), and [39181954439](https://github.com/rafeeey/reviewsense/actions/runs/39181954439). The earlier startup failures and account warning are historical; they are no longer a current CI blocker. See [CI status and history](docs/CI_STATUS.md).
 
-The [public demo](https://rafeey7-reviewsense.streamlit.app/) is deployed on Streamlit Community Cloud with Python 3.14 and `app.py`. Anonymous access, health, a single prediction, and CSV upload/prediction/download were verified on 19 October 2026. Runtime dependencies are pinned to match the model, with PyArrow 24 matching the host's compatibility adjustment. The source repository remains private. Docker and Render configuration are available as alternatives: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Render setup was paused when card verification was requested. Deployment verification and successful GitHub Actions runs are recorded separately.
+The [public demo](https://rafeey7-reviewsense.streamlit.app/) is deployed on Streamlit Community Cloud with Python 3.14 and `app.py`. Anonymous access, health, a single prediction, and CSV upload/prediction/download were verified on 19 October 2026. Runtime dependencies are pinned to match the model, with PyArrow 24 matching the host's compatibility adjustment. Docker and Render configuration are available as alternatives: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Render setup was paused when card verification was requested. Deployment verification and successful GitHub Actions runs are recorded separately.
 
 ## Limitations and next experiments
 
