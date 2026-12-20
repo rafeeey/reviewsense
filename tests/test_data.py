@@ -1,8 +1,28 @@
+import re
+
 import pandas as pd
 import pytest
 
 from reviewsense.data import clean_text, duplicate_key, prepare_data
 from reviewsense.train import split_data
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "a@b.id+c@d.id",
+        "a.b+tes@example.invalid",
+        "abc@. @ a@b.c",
+        "ü@a.id",
+        "x" * 4998 + "@a",
+        "x" * 5000,
+        "a@b.id@a.id..@b.id",
+        "biasa saja",
+    ],
+)
+def test_email_cleanup_matches_frozen_rule(text):
+    expected = re.sub(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", " email ", text)
+    assert clean_text(text) == " ".join(expected.split())
 
 
 def test_cleaning_keeps_negation_and_redacts_contact_patterns():
