@@ -19,6 +19,9 @@ prediction, or upload a CSV to see patterns across many reviews.
 
 ## Try it
 
+Open the [public demo](https://reviewsense-production-7999f062.up.railway.app/).
+The trial service may sleep or pause during migration to Free.
+
 Use the [sample CSV](https://github.com/rafeeey/reviewsense/blob/main/examples/reviews.csv)
 or enter `Aplikasi sangat membantu` for a single explanation. CSV uploads
 require UTF-8 and a `review` column. The limits are 5 MiB, 5,000 reviews and

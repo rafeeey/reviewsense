@@ -4,6 +4,33 @@ See the [release notes](RELEASE-NOTES.md) and [deployment guide](../DEPLOYMENT.m
 
 ## Release build
 
+### Public demo verification
+
+On 21 December 2026 the [Railway demo](https://reviewsense-production-7999f062.up.railway.app/)
+served PR #6 commit `428b981` on Limited Trial. Anonymous HTTPS requests
+to the home page and health endpoint returned 200. The metrics endpoint
+reported package 1.1.0 and the approved model SHA-256.
+
+The first browser run hit HTTP 503 on three requests. Uvicorn reported a
+concurrency limit on each. After reducing hosted keep-alive to one second,
+all four integrated Chrome tests passed twice, including 320px navigation,
+privacy markers, signed contributions, keyword support and both downloads.
+The live 14-row API check returned six positive, four negative, three neutral
+and one unknown prediction. The CSV contained all 14 rows. The workbook
+reopened with five sheets and no formulas. A foreign origin, stale digest,
+oversized body and malformed review were rejected. Synthetic markers were
+absent from sampled runtime logs.
+
+Railway reported a successful health check about 13 seconds after the
+configuration redeploy began. This measures deployment startup, not a wake
+from idle. The service configuration specifies 1 vCPU and 500,000,000
+bytes of RAM. Railway metrics confirmed the memory cap but reported a CPU
+limit of 10 cores. Enforcement of the configured CPU cap is unconfirmed.
+These were small synthetic workloads on Trial. Repeat the checks on
+[migration to Free](../DEPLOYMENT.md#moving-to-free).
+
+### Container and local checks
+
 Based on `67452b1`, [PR #6](https://github.com/rafeeey/reviewsense/pull/6)
 keeps the original classifier, metrics, split and Streamlit entry point.
 [Linux CI on 3822475](https://github.com/rafeeey/reviewsense/actions/runs/50696864088)

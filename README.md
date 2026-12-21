@@ -4,7 +4,11 @@
 
 ReviewSense uses TF-IDF and logistic regression to classify Indonesian app reviews as **positive, neutral, or negative**. Reviews without recognized features return **UNKNOWN**.
 
-**[Open the v1.0 Streamlit demo →](https://rafeey7-reviewsense.streamlit.app/)** — no login required. Idle apps may need time to wake up.
+**[Open ReviewSense v1.1 →](https://reviewsense-production-7999f062.up.railway.app/)** · [Model health](https://reviewsense-production-7999f062.up.railway.app/health) · [Streamlit fallback](https://rafeey7-reviewsense.streamlit.app/)
+
+The public demo runs on Railway’s Limited Trial. It may take a moment to
+wake up or be unavailable during [migration to Free](docs/DEPLOYMENT.md#moving-to-free).
+Use synthetic or de-identified reviews only.
 
 ## ReviewSense v1.1
 
