@@ -1,11 +1,16 @@
-.git
-frontend
-.venv
-__pycache__
-.pytest_cache
-.ruff_cache
-data
-tests
-reports/error_examples.csv
-reports/split_manifest.csv
-*.log
+**
+!frontend/package*.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src/**
+!frontend/public/**
+!requirements-runtime-lock.txt
+!reviewsense/*.py
+!models/sentiment.joblib
+!models/metadata.json
+!reports/metrics.json
+# Streamlit fallback image
+!requirements-lock.txt
+!app.py
+!.streamlit/config.toml
